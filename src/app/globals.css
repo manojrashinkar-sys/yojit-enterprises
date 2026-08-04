@@ -181,21 +181,11 @@
 /* ===========================================================================
  * MOTION
  * ---------------------------------------------------------------------------
- * A single, subtle rise-and-fade used for section entrances, plus the one-shot
- * pulse on the floating WhatsApp button. Both are fully disabled under
- * `prefers-reduced-motion`.
+ * Kept deliberately minimal: hover/focus transitions on cards, buttons and
+ * navigation, plus a one-shot pulse on the desktop WhatsApp button. All of it
+ * starts from a visible resting state, so no effect can hide content, and all
+ * of it is disabled under `prefers-reduced-motion`.
  * =========================================================================== */
-@keyframes yj-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes yj-pulse-once {
   0%,
   100% {
@@ -206,9 +196,18 @@
   }
 }
 
-@utility animate-rise {
-  animation: yj-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+/*
+ * There is deliberately NO scroll-in reveal animation.
+ *
+ * Two earlier attempts — Framer Motion's `whileInView` and a CSS
+ * `animation-timeline: view()` version — both started content at `opacity: 0`
+ * and both stranded real content invisible on real devices. Section text must
+ * never depend on a script, an observer, or a scroll position to become
+ * readable. See src/components/ui/Reveal.tsx for the full account.
+ *
+ * If an entrance effect is ever wanted, animate `transform` only and leave
+ * opacity alone.
+ */
 
 /** Pulses three times on mount, then stays still. Never blinks continuously. */
 @utility animate-pulse-once {
