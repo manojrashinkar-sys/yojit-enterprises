@@ -1,0 +1,42 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# python bytecode from the asset-build scripts in _source/
+__pycache__/
+*.pyc
+
+# NOTE: _source/ is intentionally NOT ignored. It holds the brochure PDF and the
+# two scripts that generated every image in public/images/, which together are
+# the audit trail for where each figure and photograph on the site came from.
+# It is not part of the deployed bundle.
