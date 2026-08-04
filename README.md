@@ -256,16 +256,28 @@ const nextConfig = {
 
   async rewrites() {
     const YOJIT = "https://yojit-enterprises.vercel.app";
-    return [
-      { source: "/yojit-enterprises", destination: `${YOJIT}/yojit-enterprises` },
-      { source: "/yojit-enterprises/:path*", destination: `${YOJIT}/yojit-enterprises/:path*` },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/yojit-enterprises", destination: `${YOJIT}/yojit-enterprises` },
+        { source: "/yojit-enterprises/:path*", destination: `${YOJIT}/yojit-enterprises/:path*` },
+      ],
+    };
   },
 };
 ```
 
-Both entries are needed: the first matches the bare sub-path, the second matches
-everything beneath it (pages, `/_next/*` assets, images, `sitemap.xml`).
+Two details matter here, and both were learned the hard way:
+
+**`beforeFiles`, not a plain array.** A plain array is treated as `afterFiles`,
+which Next.js evaluates *after* its own filesystem and `/_next/*` asset handling.
+The parent app then claims `/yojit-enterprises/_next/static/...` and returns 404
+before the rewrite is consulted — pages proxy correctly, but every stylesheet and
+script fails, and the site renders as **unstyled HTML**. `beforeFiles` runs ahead
+of all filesystem checks. It is safe because both patterns are scoped to the
+sub-path prefix and cannot shadow anything in the parent site.
+
+**Both entries are needed.** The first matches the bare sub-path; the second
+matches everything beneath it (pages, `/_next/*` assets, images, `sitemap.xml`).
 
 Commit and push the portfolio repo. Vercel redeploys it, and the site is live at
 **`https://manojrashinkar.com/yojit-enterprises`**.
