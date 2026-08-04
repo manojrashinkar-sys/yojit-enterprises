@@ -30,8 +30,13 @@ All five flags live at the top of [`src/config/site.ts`](src/config/site.ts).
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
+cp .env.example .env.local   # sets the base path for local dev
+npm run dev                  # http://localhost:3000/yojit_enterprises
 ```
+
+> With `NEXT_PUBLIC_BASE_PATH=/yojit_enterprises` set, the site is served from
+> that sub-path locally too — `http://localhost:3000/` will 404. Leave the
+> variable empty in `.env.local` to develop at the root instead.
 
 ```bash
 npm run build    # production build
@@ -187,38 +192,165 @@ or tracking script anywhere in the project.
 
 ---
 
-## Deploying to Vercel
+## Deploying
 
-1. Push the repository to GitHub, GitLab or Bitbucket.
-2. In Vercel: **Add New → Project**, then import the repository.
-3. Framework preset is auto-detected as **Next.js**. Leave the build command
-   (`npm run build`) and output settings at their defaults.
-4. Add one environment variable (Settings → Environment Variables):
+Two variables decide where the site lives, so the same codebase serves a
+sub-path of an existing domain now and its own root domain later.
+
+| Variable | Phase 1 (sub-path) | Phase 2 (own domain) |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` | `https://www.yojitenterprises.com` |
+| `NEXT_PUBLIC_BASE_PATH` | `/yojit_enterprises` | *(empty / deleted)* |
+
+`NEXT_PUBLIC_BASE_PATH` feeds Next.js's `basePath`, which prefixes every route,
+`next/link` href, `next/image` src and `/_next/*` asset URL. Nothing in the
+codebase hard-codes the path.
+
+---
+
+### Phase 1 — serve at `https://manojrashinkar.com/yojit_enterprises`
+
+`manojrashinkar.com` is a Next.js app on Vercel, so this uses Next.js
+**Multi-Zones**: a separate Vercel project for this site, and a rewrite in the
+portfolio project that proxies the sub-path to it. Both deploy independently.
+
+#### 1. Push this repository to GitHub
+
+Create an **empty** repo at <https://github.com/new> — name it
+`yojit-enterprises`, no README, no `.gitignore`, no licence. Then:
+
+```bash
+cd d:/projects/yojit_enterprises
+git remote add origin https://github.com/manojrashinkar-sys/yojit-enterprises.git
+git push -u origin main
+```
+
+#### 2. Create the Vercel project for this site
+
+1. <https://vercel.com/new> → **Import** the `yojit-enterprises` repo.
+2. Framework preset is auto-detected as **Next.js**. Leave the build settings
+   at their defaults.
+3. Under **Environment Variables**, add both:
 
    | Name | Value |
    |---|---|
-   | `NEXT_PUBLIC_SITE_URL` | `https://www.yourdomain.com` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` |
+   | `NEXT_PUBLIC_BASE_PATH` | `/yojit_enterprises` |
 
-   No protocol-less values, no trailing slash. See [`.env.example`](.env.example).
-5. **Deploy.**
+4. **Deploy**, then note the deployment URL, e.g.
+   `https://yojit-enterprises.vercel.app`.
 
-This variable is the only place the domain appears. It drives canonical URLs,
-Open Graph and Twitter metadata, `sitemap.xml` and `robots.txt`. Until it is set,
-the fallback in `src/config/site.ts` is used.
+Because `basePath` is set, this project serves its own pages at
+**`https://yojit-enterprises.vercel.app/yojit_enterprises`** — the bare root of
+that URL returns 404. That is expected and correct.
 
-### Connecting a custom domain
+#### 3. Add the rewrite to the portfolio project
 
-1. Vercel project → **Settings → Domains → Add**.
-2. Enter the domain (e.g. `yojitenterprises.com`). Vercel will suggest adding
-   `www.yojitenterprises.com` as well, with a redirect between them — accept it
-   and pick which one is primary.
-3. At your domain registrar, add the records Vercel shows:
-   * apex domain → `A` record to Vercel's IP, **or** Vercel's nameservers
+In the **`manojrashinkar.com` repository**, add a `rewrites()` block to
+`next.config.ts` (or `next.config.js`). Keep any existing config; just add this
+key alongside it:
+
+```ts
+const nextConfig = {
+  // ...whatever is already here
+
+  async rewrites() {
+    const YOJIT = "https://yojit-enterprises.vercel.app";
+    return [
+      { source: "/yojit_enterprises", destination: `${YOJIT}/yojit_enterprises` },
+      { source: "/yojit_enterprises/:path*", destination: `${YOJIT}/yojit_enterprises/:path*` },
+    ];
+  },
+};
+```
+
+Both entries are needed: the first matches the bare sub-path, the second matches
+everything beneath it (pages, `/_next/*` assets, images, `sitemap.xml`).
+
+Commit and push the portfolio repo. Vercel redeploys it, and the site is live at
+**`https://manojrashinkar.com/yojit_enterprises`**.
+
+> A rewrite is a transparent proxy — the visitor's URL bar keeps showing
+> `manojrashinkar.com`. Make sure the portfolio app has no page or route of its
+> own at `/yojit_enterprises`; that path currently returns 404, so it is free.
+
+#### 4. Make the sitemap discoverable
+
+`robots.txt` is only honoured at a domain's root, so during phase 1 the
+portfolio site's `robots.txt` is the one crawlers read. Add this line to it:
+
+```
+Sitemap: https://manojrashinkar.com/yojit_enterprises/sitemap.xml
+```
+
+If the portfolio uses `app/robots.ts`, add the URL to its `sitemap` field
+instead. Then submit the same URL in Google Search Console.
+
+> The site's own `/yojit_enterprises/robots.txt` is still generated and becomes
+> authoritative automatically in phase 2.
+
+---
+
+### Phase 2 — moving to its own domain
+
+1. Buy the domain.
+2. Vercel → the **yojit-enterprises** project → **Settings → Domains → Add**.
+   Enter the domain; accept Vercel's suggestion to add the `www` variant with a
+   redirect, and pick which one is primary.
+3. At the registrar, add the records Vercel shows:
+   * apex → `A` record to Vercel's IP, **or** point the nameservers at Vercel
    * `www` → `CNAME` to `cname.vercel-dns.com`
-4. Wait for DNS to propagate. Vercel issues the HTTPS certificate automatically.
-5. **Set `NEXT_PUBLIC_SITE_URL` to the primary domain and redeploy**, so
-   canonical URLs and the sitemap point at the live host.
-6. Submit `https://yourdomain.com/sitemap.xml` in Google Search Console.
+   HTTPS certificates are issued automatically once DNS resolves.
+4. Update the environment variables and **redeploy**:
+
+   ```
+   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.com
+   NEXT_PUBLIC_BASE_PATH=          ← empty, or delete the variable
+   ```
+
+   Every route, canonical URL, sitemap entry and asset path drops the sub-path.
+5. In the portfolio repo, **replace the rewrite with a permanent redirect**, so
+   any link or search result pointing at the old sub-path follows through to the
+   new domain instead of breaking:
+
+   ```ts
+   async redirects() {
+     return [
+       {
+         source: "/yojit_enterprises/:path*",
+         destination: "https://www.yojitenterprises.com/:path*",
+         permanent: true,
+       },
+     ];
+   }
+   ```
+6. Resubmit the sitemap at its new address in Google Search Console, and remove
+   the `Sitemap:` line added to the portfolio's `robots.txt`.
+
+Keeping the redirect in place indefinitely costs nothing and preserves whatever
+search visibility the sub-path accumulated.
+
+---
+
+### Alternative: no second Vercel project
+
+If you would rather not add a rewrite to the portfolio app, this site can be
+exported as plain static files and dropped into the portfolio's `public/` folder:
+
+```ts
+// next.config.ts — add these two settings
+output: "export",
+images: { unoptimized: true },
+```
+
+Then `npm run build` writes to `out/`; copy its contents into the portfolio repo
+at `public/yojit_enterprises/`.
+
+The trade-off is real: you lose Vercel's on-the-fly image optimisation (all
+imagery here is already pre-optimised WebP, so the impact is small), the
+portfolio repo grows by ~2 MB, and every content change needs the portfolio
+redeployed. The rewrite approach above is cleaner — prefer it unless you cannot
+edit the portfolio's config.
 
 ---
 
