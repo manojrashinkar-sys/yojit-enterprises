@@ -35,8 +35,33 @@ export const featureFlags = {
    * remove the others from `src/data/customers.ts` rather than disabling the
    * whole section. If in doubt, set this to `false` — the homepage reads
    * correctly without the section.
+   *
+   * NOTE: this is the master switch, but the section is ALSO time-limited by
+   * `customerLogosVisibleUntil` below. Both must pass. Read
+   * `showCustomerLogosNow()` rather than this flag directly.
    */
   showCustomerLogos: true,
+
+  /**
+   * Deadline after which the customer logo grid hides itself automatically.
+   *
+   * The logos are published while the site is hosted on a personal domain and
+   * permission is still being confirmed. Rather than relying on someone
+   * remembering to remove them, the section expires on its own.
+   *
+   * ISO 8601 with an explicit offset — +05:30 (IST), so the cut-off is a real
+   * moment in Nashik local time regardless of where the build runs.
+   *
+   * To change the outcome:
+   *   - permission granted  → set this to `null` (no expiry)
+   *   - need more time      → push the date out
+   *   - remove immediately  → set `showCustomerLogos` to false
+   *
+   * ⚠️  For the deadline to actually fire, the homepage must re-render after it
+   * passes. `src/app/page.tsx` sets `revalidate` for exactly this reason — see
+   * the comment there before removing it.
+   */
+  customerLogosVisibleUntil: "2026-08-10T23:59:59+05:30" as string | null,
 
   /**
    * ISO 9001:2015 badge and "Make in India" mark (brochure page 12).
@@ -66,6 +91,45 @@ export const featureFlags = {
   /** Social media icons in the footer. No real profile URLs were supplied. */
   showSocialLinks: false,
 } as const;
+
+/**
+ * Whether the customer logo grid should render right now.
+ *
+ * Combines the master switch with the expiry date. Evaluated on the server each
+ * time the homepage is rendered or revalidated, so the deadline takes effect
+ * without anyone having to redeploy.
+ *
+ * Always use this instead of reading `featureFlags.showCustomerLogos` directly —
+ * that flag alone ignores the deadline.
+ */
+export function showCustomerLogosNow(now: Date = new Date()): boolean {
+  if (!featureFlags.showCustomerLogos) return false;
+
+  const until = featureFlags.customerLogosVisibleUntil;
+
+  // Only an explicit `null` means "no deadline, permission confirmed".
+  // A blank string is treated as a mistake, not as permission — clearing the
+  // date must never be the thing that publishes the marks indefinitely.
+  if (until === null) return true;
+
+  /*
+   * Require a full ISO 8601 timestamp with an explicit offset, and check the
+   * shape with a regex before parsing.
+   *
+   * `new Date()` is deliberately lenient: "10-08-2026" does not return NaN, it
+   * silently parses as 8 October. A `Number.isNaN` guard alone would therefore
+   * let a typo EXTEND the deadline by months instead of failing closed — the
+   * opposite of what this switch is for. Anything not matching the exact shape
+   * hides the third-party marks.
+   */
+  const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+  if (!ISO_WITH_OFFSET.test(until)) return false;
+
+  const deadline = new Date(until);
+  if (Number.isNaN(deadline.getTime())) return false;
+
+  return now.getTime() < deadline.getTime();
+}
 
 /* ===========================================================================
  * COMPANY

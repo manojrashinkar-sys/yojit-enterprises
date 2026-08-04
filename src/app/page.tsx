@@ -13,6 +13,27 @@ import { CustomerLogoGrid } from "@/components/sections/CustomerLogoGrid";
 import { QuoteCTA } from "@/components/sections/QuoteCTA";
 import { pageMetadata, webSiteSchema } from "@/lib/seo";
 
+/**
+ * Re-render the homepage at most once an hour.
+ *
+ * ⚠️  DO NOT REMOVE without reading this.
+ *
+ * The customer logo grid is time-limited by `customerLogosVisibleUntil` in
+ * `src/config/site.ts`. Every other route here is fully static, prerendered once
+ * at build time — and a date comparison inside a build-time render is frozen at
+ * the moment of that build. Left static, the deadline would silently never fire
+ * and the third-party logos would stay published indefinitely.
+ *
+ * With `revalidate`, the server re-renders this page in the background and the
+ * date check runs again, so the section removes itself within an hour of the
+ * cut-off with no redeploy and nobody having to remember.
+ *
+ * Once the logo question is settled — permission confirmed (set the deadline to
+ * `null`) or the section switched off for good — this can go back to being fully
+ * static by deleting this export.
+ */
+export const revalidate = 3600;
+
 export const metadata = pageMetadata({
   title: "Dairy Processing Equipment Manufacturer in Nashik",
   description:

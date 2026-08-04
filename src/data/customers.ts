@@ -14,13 +14,18 @@
  * Yojit Enterprises should obtain WRITTEN PERMISSION from each brand before
  * this section goes live. Practical options:
  *
- *   1. Permission for all brands  → leave `featureFlags.showCustomerLogos`
- *      set to `true` in `src/config/site.ts`.
+ *   1. Permission for all brands  → set `customerLogosVisibleUntil` to `null`
+ *      in `src/config/site.ts` to remove the expiry.
  *   2. Permission for some brands → delete the other entries from the array
  *      below. The grid reflows automatically; nothing else needs editing.
  *   3. No permission yet          → set `featureFlags.showCustomerLogos` to
  *      `false`. The whole section disappears cleanly and the homepage still
  *      reads correctly.
+ *
+ * ⏳ THIS SECTION IS CURRENTLY ON A TIMER. `customerLogosVisibleUntil` in
+ * `src/config/site.ts` holds a deadline, after which the grid hides itself
+ * automatically — no redeploy needed. Nothing here has to be remembered; if the
+ * date passes without a decision, the logos come down on their own.
  *
  * The section heading is deliberately neutral ("Customers & Industry
  * Associations"). No endorsement, testimonial, quote or performance claim is

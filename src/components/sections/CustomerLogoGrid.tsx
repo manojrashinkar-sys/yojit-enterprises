@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { featureFlags } from "@/config/site";
+import { showCustomerLogosNow } from "@/config/site";
 import { customerLogos } from "@/data/customers";
 
 /**
@@ -14,16 +14,19 @@ import { customerLogos } from "@/data/customers";
  * permission from each brand before this section goes live; see the full note
  * in `src/data/customers.ts`.
  *
- * The entire section is gated on `featureFlags.showCustomerLogos` in
- * `src/config/site.ts`. Setting that flag to `false` removes the heading, the
- * grid and the surrounding spacing — the homepage still reads correctly with
- * nothing left behind.
+ * The entire section is gated on `showCustomerLogosNow()` in
+ * `src/config/site.ts`, which combines the master switch with an expiry date.
+ * When either fails, the heading, the grid and the surrounding spacing all
+ * disappear — the homepage still reads correctly with nothing left behind.
+ *
+ * The expiry is checked on the server at render/revalidation time, so the
+ * section removes itself when the deadline passes without needing a redeploy.
  *
  * The heading is deliberately neutral, and no endorsement, testimonial or
  * performance claim is attached to any logo.
  */
 export function CustomerLogoGrid() {
-  if (!featureFlags.showCustomerLogos || customerLogos.length === 0) return null;
+  if (!showCustomerLogosNow() || customerLogos.length === 0) return null;
 
   return (
     <Section tone="light" aria-labelledby="customers-heading">

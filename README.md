@@ -16,13 +16,32 @@ behind a flag or a single data file so it can be changed or removed in one edit.
 
 | # | Item | Where | Action needed |
 |---|------|-------|---------------|
-| 1 | **Customer logos** (30 third-party trademarks) | `featureFlags.showCustomerLogos` | Obtain **written permission** from each brand, or set the flag to `false` |
+| 1 | **Customer logos** (30 third-party trademarks) | `showCustomerLogos` + `customerLogosVisibleUntil` | ⏳ **On a timer** — currently visible until **10 Aug 2026, 23:59 IST**, then hidden automatically. Obtain **written permission** and set the deadline to `null`, or let it expire |
 | 2 | **ISO 9001:2015 + Make in India marks** | `featureFlags.showCertifications` | Verify the certificate is **current, not expired**, and evidenced |
 | 3 | **International installations** (Australia, Canada, South Africa) | `featureFlags.showInternationalClaims` | Confirm the company can evidence these |
 | 4 | **Postal address spelling** | `contact.address` in `src/config/site.ts` | The brochure prints *"Shudharshan Lawns"* and *"Maharashra"* — corrected here to *"Sudharshan Lawns"* and *"Maharashtra"*. **Verify with the client.** |
 | 5 | **Business hours** | `businessHours` in `src/config/site.ts` | Currently a **placeholder** labelled "to be confirmed". Replace with real hours, or hide the card |
 
 All five flags live at the top of [`src/config/site.ts`](src/config/site.ts).
+
+### The customer-logo timer
+
+The logo grid is published under a deadline rather than on trust that someone
+remembers to remove it. `showCustomerLogosNow()` combines the master switch with
+`customerLogosVisibleUntil`; when the deadline passes, the section removes itself.
+
+Two implementation details make that work, and both are load-bearing:
+
+* **`src/app/page.tsx` exports `revalidate = 3600`.** Every other route is fully
+  static, prerendered once at build time — and a date comparison inside a
+  build-time render is frozen at the moment of that build. Left static, the
+  deadline would silently never fire. Do not remove that export until the logo
+  question is settled.
+* **The date is validated with a regex, then parsed.** `new Date()` is lenient:
+  `"10-08-2026"` does not return `NaN`, it parses as 8 October. A `NaN` check
+  alone would let a typo *extend* the deadline by months. Anything that is not a
+  full ISO 8601 timestamp with an explicit offset — including a blank string —
+  hides the logos. Only an explicit `null` means "permission confirmed".
 
 ---
 
