@@ -31,10 +31,10 @@ All five flags live at the top of [`src/config/site.ts`](src/config/site.ts).
 ```bash
 npm install
 cp .env.example .env.local   # sets the base path for local dev
-npm run dev                  # http://localhost:3000/yojit_enterprises
+npm run dev                  # http://localhost:3000/yojit-enterprises
 ```
 
-> With `NEXT_PUBLIC_BASE_PATH=/yojit_enterprises` set, the site is served from
+> With `NEXT_PUBLIC_BASE_PATH=/yojit-enterprises` set, the site is served from
 > that sub-path locally too — `http://localhost:3000/` will 404. Leave the
 > variable empty in `.env.local` to develop at the root instead.
 
@@ -200,7 +200,7 @@ sub-path of an existing domain now and its own root domain later.
 | Variable | Phase 1 (sub-path) | Phase 2 (own domain) |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` | `https://www.yojitenterprises.com` |
-| `NEXT_PUBLIC_BASE_PATH` | `/yojit_enterprises` | *(empty / deleted)* |
+| `NEXT_PUBLIC_BASE_PATH` | `/yojit-enterprises` | *(empty / deleted)* |
 
 `NEXT_PUBLIC_BASE_PATH` feeds Next.js's `basePath`, which prefixes every route,
 `next/link` href, `next/image` src and `/_next/*` asset URL. Nothing in the
@@ -208,7 +208,7 @@ codebase hard-codes the path.
 
 ---
 
-### Phase 1 — serve at `https://manojrashinkar.com/yojit_enterprises`
+### Phase 1 — serve at `https://manojrashinkar.com/yojit-enterprises`
 
 `manojrashinkar.com` is a Next.js app on Vercel, so this uses Next.js
 **Multi-Zones**: a separate Vercel project for this site, and a rewrite in the
@@ -220,7 +220,7 @@ Create an **empty** repo at <https://github.com/new> — name it
 `yojit-enterprises`, no README, no `.gitignore`, no licence. Then:
 
 ```bash
-cd d:/projects/yojit_enterprises
+cd d:/projects/yojit-enterprises
 git remote add origin https://github.com/manojrashinkar-sys/yojit-enterprises.git
 git push -u origin main
 ```
@@ -235,13 +235,13 @@ git push -u origin main
    | Name | Value |
    |---|---|
    | `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` |
-   | `NEXT_PUBLIC_BASE_PATH` | `/yojit_enterprises` |
+   | `NEXT_PUBLIC_BASE_PATH` | `/yojit-enterprises` |
 
 4. **Deploy**, then note the deployment URL, e.g.
    `https://yojit-enterprises.vercel.app`.
 
 Because `basePath` is set, this project serves its own pages at
-**`https://yojit-enterprises.vercel.app/yojit_enterprises`** — the bare root of
+**`https://yojit-enterprises.vercel.app/yojit-enterprises`** — the bare root of
 that URL returns 404. That is expected and correct.
 
 #### 3. Add the rewrite to the portfolio project
@@ -257,8 +257,8 @@ const nextConfig = {
   async rewrites() {
     const YOJIT = "https://yojit-enterprises.vercel.app";
     return [
-      { source: "/yojit_enterprises", destination: `${YOJIT}/yojit_enterprises` },
-      { source: "/yojit_enterprises/:path*", destination: `${YOJIT}/yojit_enterprises/:path*` },
+      { source: "/yojit-enterprises", destination: `${YOJIT}/yojit-enterprises` },
+      { source: "/yojit-enterprises/:path*", destination: `${YOJIT}/yojit-enterprises/:path*` },
     ];
   },
 };
@@ -268,11 +268,11 @@ Both entries are needed: the first matches the bare sub-path, the second matches
 everything beneath it (pages, `/_next/*` assets, images, `sitemap.xml`).
 
 Commit and push the portfolio repo. Vercel redeploys it, and the site is live at
-**`https://manojrashinkar.com/yojit_enterprises`**.
+**`https://manojrashinkar.com/yojit-enterprises`**.
 
 > A rewrite is a transparent proxy — the visitor's URL bar keeps showing
 > `manojrashinkar.com`. Make sure the portfolio app has no page or route of its
-> own at `/yojit_enterprises`; that path currently returns 404, so it is free.
+> own at `/yojit-enterprises`; that path currently returns 404, so it is free.
 
 #### 4. Make the sitemap discoverable
 
@@ -280,13 +280,13 @@ Commit and push the portfolio repo. Vercel redeploys it, and the site is live at
 portfolio site's `robots.txt` is the one crawlers read. Add this line to it:
 
 ```
-Sitemap: https://manojrashinkar.com/yojit_enterprises/sitemap.xml
+Sitemap: https://manojrashinkar.com/yojit-enterprises/sitemap.xml
 ```
 
 If the portfolio uses `app/robots.ts`, add the URL to its `sitemap` field
 instead. Then submit the same URL in Google Search Console.
 
-> The site's own `/yojit_enterprises/robots.txt` is still generated and becomes
+> The site's own `/yojit-enterprises/robots.txt` is still generated and becomes
 > authoritative automatically in phase 2.
 
 ---
@@ -317,7 +317,7 @@ instead. Then submit the same URL in Google Search Console.
    async redirects() {
      return [
        {
-         source: "/yojit_enterprises/:path*",
+         source: "/yojit-enterprises/:path*",
          destination: "https://www.yojitenterprises.com/:path*",
          permanent: true,
        },
@@ -344,7 +344,7 @@ images: { unoptimized: true },
 ```
 
 Then `npm run build` writes to `out/`; copy its contents into the portfolio repo
-at `public/yojit_enterprises/`.
+at `public/yojit-enterprises/`.
 
 The trade-off is real: you lose Vercel's on-the-fly image optimisation (all
 imagery here is already pre-optimised WebP, so the impact is small), the

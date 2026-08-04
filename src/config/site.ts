@@ -168,11 +168,11 @@ export const socialLinks = {
  * with no code changes — see README.md § Deploying.
  *
  *   NEXT_PUBLIC_SITE_URL   the origin, no path.   e.g. https://manojrashinkar.com
- *   NEXT_PUBLIC_BASE_PATH  the sub-path, or "".   e.g. /yojit_enterprises
+ *   NEXT_PUBLIC_BASE_PATH  the sub-path, or "".   e.g. /yojit-enterprises
  *
  * Phase 1 — hosted under the existing portfolio domain:
  *   NEXT_PUBLIC_SITE_URL=https://manojrashinkar.com
- *   NEXT_PUBLIC_BASE_PATH=/yojit_enterprises
+ *   NEXT_PUBLIC_BASE_PATH=/yojit-enterprises
  *
  * Phase 2 — moved to its own domain (delete BASE_PATH or set it empty):
  *   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.com

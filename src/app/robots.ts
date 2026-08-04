@@ -11,7 +11,7 @@ import { basePath, siteOrigin, siteUrl } from "@/config/site";
  * crawling. Add this line to the PARENT site's robots.txt so the sitemap is
  * discoverable:
  *
- *     Sitemap: https://manojrashinkar.com/yojit_enterprises/sitemap.xml
+ *     Sitemap: https://manojrashinkar.com/yojit-enterprises/sitemap.xml
  *
  * Once the site moves to its own root domain, this file becomes authoritative
  * and no further action is needed.
