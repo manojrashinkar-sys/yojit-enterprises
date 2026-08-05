@@ -56,40 +56,40 @@ export function ProductCard({
           fill
           priority={priority}
           loading={priority ? undefined : "lazy"}
-          sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, 50vw"
           className={cn(
             "object-cover transition-transform duration-500 group-hover:scale-[1.035]",
             // Fittings are studio cut-outs on white — contain keeps them whole.
-            product.slug === "dairy-fittings" && "object-contain p-6",
+            product.slug === "dairy-fittings" && "object-contain p-3 sm:p-6",
           )}
         />
 
         {product.capacity ? (
-          <p className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sm bg-navy-900/90 px-2.5 py-1 text-[0.75rem] font-semibold text-white backdrop-blur-sm">
-            <Gauge className="size-3.5 text-accent-400" aria-hidden="true" />
+          <p className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-sm bg-navy-900/90 px-1.5 py-0.5 text-[0.7rem] font-semibold text-white backdrop-blur-sm sm:top-3 sm:left-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem]">
+            <Gauge className="size-3 shrink-0 text-accent-400 sm:size-3.5" aria-hidden="true" />
             {product.capacity}
           </p>
         ) : null}
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-6">
         <h3
           className={cn(
             "font-heading leading-snug text-navy-900",
-            size === "large" ? "text-lg sm:text-xl" : "text-base sm:text-lg",
+            size === "large" ? "text-[0.9rem] sm:text-lg lg:text-xl" : "text-[0.9rem] sm:text-base lg:text-lg",
           )}
         >
           {product.name}
         </h3>
 
-        <p className="mt-2.5 flex-1 text-sm leading-relaxed text-steel-600">
+        <p className="mt-2 line-clamp-4 flex-1 text-[0.8rem] leading-relaxed text-steel-600 sm:mt-2.5 sm:line-clamp-none sm:text-sm">
           {product.summary}
         </p>
 
         {showApplications ? (
           <div className="mt-4">
-            <p className="text-[0.75rem] font-semibold tracking-[0.1em] text-steel-500 uppercase">
+            <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-steel-500 uppercase sm:text-[0.75rem] sm:tracking-[0.1em]">
               Key applications
             </p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -105,11 +105,11 @@ export function ProductCard({
           </div>
         ) : null}
 
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-steel-200 pt-4">
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal-700 transition-colors group-hover:text-royal-800">
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-steel-200 pt-3 sm:mt-5 sm:gap-3 sm:pt-4">
+          <span className="inline-flex items-center gap-1 text-[0.8rem] font-semibold text-royal-700 transition-colors group-hover:text-royal-800 sm:gap-1.5 sm:text-sm">
             View Details
             <ArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+              className="size-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 sm:size-4"
               aria-hidden="true"
             />
           </span>
@@ -120,9 +120,9 @@ export function ProductCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Enquire about ${product.name} on WhatsApp`}
-              className="relative z-20 inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-steel-300 text-[#128C4A] transition-colors hover:border-[#128C4A] hover:bg-[#128C4A] hover:text-white"
+              className="relative z-20 inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-steel-300 text-[#128C4A] transition-colors hover:border-[#128C4A] hover:bg-[#128C4A] hover:text-white sm:size-11"
             >
-              <MessageCircle className="size-4.5" aria-hidden="true" />
+              <MessageCircle className="size-4 sm:size-4.5" aria-hidden="true" />
             </a>
           ) : null}
         </div>

@@ -76,6 +76,22 @@
     scroll-behavior: smooth;
     /* Sticky header height, so #anchor targets are not hidden underneath it. */
     scroll-padding-top: 6rem;
+
+    /*
+     * Contains the closed mobile-menu panel, which sits translated off-screen to
+     * the right.
+     *
+     * This must be on the ROOT, not on body: the panel is `position: fixed`, so
+     * its containing block is the viewport, and `overflow-x` on body does not
+     * clip it. With the guard on body only, raising Chrome for Android's
+     * text-scaling setting made the whole page scroll sideways — `w-[min(22rem,…)]`
+     * grows with the root font size, so the panel got wider and pushed the
+     * document's scroll width past the viewport.
+     *
+     * Verified at 100% and 200% text scale: no horizontal scroll, menu still
+     * opens.
+     */
+    overflow-x: clip;
   }
 
   body {

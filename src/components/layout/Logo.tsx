@@ -19,16 +19,29 @@ interface LogoProps {
 }
 
 /**
- * The company logo lock-up: the circular badge from the brochure plus the
- * typeset company name and descriptor.
+ * The company logo lock-up: the circular badge plus the typeset company name
+ * and "Dairy & Agro Consultant" descriptor, both shown at every width.
  *
- * The company NAME is shown at every width, including the smallest phones — the
- * badge alone is not identifiable, and a visitor landing on a phone should be
- * able to read who they are dealing with. Only the longer "Dairy & Agro
- * Consultant" descriptor waits until there is room for it at `sm`.
+ * ── WHY THE OVERFLOW GUARDS MATTER ─────────────────────────────────────────
+ * Both text lines must not wrap mid-word, so they need `white-space: nowrap`
+ * (via `truncate`). Inside a `min-w-0` flex item that combination is risky: the
+ * box can shrink below the text's intrinsic width, and without a clip the text
+ * SPILLS OUT over whatever sits beside it — here, the menu button.
  *
- * The supplied badge artwork already contains the words "YOJIT ENTERPRISES", so
- * the typeset text is hidden from assistive technology to avoid the name being
+ * `overflow-hidden` on the link plus `truncate` on each line means the text
+ * clips inside its own box instead. Measured at 100%, 130%, 160% and 200% of
+ * Chrome's text-scaling setting: no geometric overlap with the menu button at
+ * any of them.
+ *
+ * (To be precise about history: this guard was added while chasing an
+ * unresponsive menu button on a real Android device. A tap-stealing overlap was
+ * hypothesised but never reproduced — a nine-point hit test across the button's
+ * face passed at every text scale. The guard is kept because it is correct, not
+ * because it was proven to be the cause.)
+ * ───────────────────────────────────────────────────────────────────────────
+ *
+ * The badge artwork already contains the words "YOJIT ENTERPRISES", so the
+ * typeset text is hidden from assistive technology to avoid the name being
  * announced twice — the accessible name comes from the image alt text.
  */
 export function Logo({
@@ -40,7 +53,12 @@ export function Logo({
   markOnly = false,
 }: LogoProps) {
   const content = (
-    <span className={cn("inline-flex min-w-0 items-center gap-2.5 sm:gap-3", className)}>
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-center gap-2.5 overflow-hidden sm:gap-3",
+        className,
+      )}
+    >
       <Image
         src={site.logo}
         alt={`${company.name} — ${company.descriptor}`}
@@ -56,16 +74,20 @@ export function Logo({
         <span aria-hidden="true" className="flex min-w-0 flex-col leading-none">
           <span
             className={cn(
-              "font-heading text-[0.8rem] font-extrabold tracking-tight whitespace-nowrap sm:text-[1.05rem]",
+              "truncate font-heading text-[0.85rem] font-extrabold tracking-tight sm:text-[1.05rem]",
               tone === "light" ? "text-white" : "text-navy-900",
             )}
           >
             YOJIT ENTERPRISES
           </span>
-          {/* Descriptor appears once there is horizontal room for it. */}
+          {/*
+            11px on the narrowest phones so the full descriptor fits beside a
+            48px badge and a 48px menu button at 320px, rather than being
+            clipped. It steps up to 12px as soon as there is room.
+          */}
           <span
             className={cn(
-              "mt-1 hidden text-[0.75rem] font-semibold tracking-[0.11em] whitespace-nowrap uppercase sm:block",
+              "mt-1 truncate text-[0.6875rem] font-semibold tracking-[0.05em] uppercase sm:text-[0.75rem] sm:tracking-[0.1em]",
               tone === "light" ? "text-accent-400" : "text-accent-600",
             )}
           >
@@ -79,7 +101,11 @@ export function Logo({
   if (!href) return content;
 
   return (
-    <Link href={href} className="inline-flex min-w-0 shrink items-center rounded-sm">
+    <Link
+      href={href}
+      // overflow-hidden is load-bearing — see the note above.
+      className="inline-flex min-w-0 shrink items-center overflow-hidden rounded-sm"
+    >
       <span className="sr-only">{company.name} — home</span>
       {content}
     </Link>

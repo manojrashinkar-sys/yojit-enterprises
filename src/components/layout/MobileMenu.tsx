@@ -85,46 +85,70 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
         aria-controls="mobile-menu-panel"
         aria-label="Open navigation menu"
         /*
-         * 48px target, and `-mr-1` pulls it slightly further from the screen
-         * edge. On Android with gesture navigation the outer ~20px of the screen
-         * belongs to the system back gesture, and a button sitting inside that
-         * band can have its taps swallowed before the page ever sees them — the
-         * most likely reason this button felt dead on a real device while
-         * registering fine in emulation.
+         * 48px target, with `-mr-1` moving it further from the screen edge. On
+         * Android with gesture navigation the outer band of the screen can belong
+         * to the system back gesture, so a control sitting right on the edge is
+         * worth pulling inward.
          *
-         * `touch-action: manipulation` also removes the double-tap-to-zoom delay,
-         * so the first tap acts immediately.
+         * `touch-action: manipulation` removes the double-tap-to-zoom delay, so
+         * the first tap acts immediately.
+         *
+         * Both are hypotheses for a reported unresponsive button on a real device
+         * that was never reproduced remotely — a nine-point hit test across the
+         * button's face passed at every text scale. They are the right shape
+         * regardless. Navigation no longer depends on this button either way:
+         * see MobileNavStrip.
          */
         className="-mr-1 inline-flex size-12 touch-manipulation items-center justify-center rounded-md border border-steel-300 text-navy-900 transition-colors hover:bg-steel-50 active:bg-steel-100 lg:hidden"
       >
         <Menu className="size-6" aria-hidden="true" />
       </button>
 
-      {/* Scrim */}
-      <div
-        onClick={close}
-        aria-hidden="true"
-        className={cn(
-          "fixed inset-0 z-50 bg-navy-950/55 transition-opacity duration-300 lg:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-      />
+      {/*
+        Viewport-sized clipping container.
+        ---------------------------------------------------------------------
+        The panel below is parked off-screen to the right when closed. As a
+        `position: fixed` element it is laid out against the viewport, which
+        means `overflow-x` on `body` — or even on `html` — does NOT stop it
+        extending the document's scroll width. Raising Chrome for Android's
+        text-scaling setting made that visible: the whole page scrolled sideways.
 
-      {/* Panel */}
+        Clipping it here, inside a `fixed inset-0 overflow-hidden` box that is
+        exactly the viewport, contains the panel at every text scale while
+        keeping the slide-in transition. `pointer-events-none` while closed so
+        this never intercepts a tap meant for the page.
+      */}
       <div
-        id="mobile-menu-panel"
-        ref={panelRef}
-        role="dialog"
-        aria-modal={open}
-        aria-label="Site navigation"
-        tabIndex={-1}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-[min(22rem,90vw)] flex-col bg-white shadow-2xl",
-          "transition-transform duration-300 ease-out lg:hidden",
-          open ? "translate-x-0" : "translate-x-full",
+          "fixed inset-0 z-50 overflow-hidden lg:hidden",
+          open ? "" : "pointer-events-none",
         )}
-        {...(open ? {} : { inert: true })}
       >
+        {/* Scrim */}
+        <div
+          onClick={close}
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 bg-navy-950/55 transition-opacity duration-300",
+            open ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+        />
+
+        {/* Panel */}
+        <div
+          id="mobile-menu-panel"
+          ref={panelRef}
+          role="dialog"
+          aria-modal={open}
+          aria-label="Site navigation"
+          tabIndex={-1}
+          className={cn(
+            "absolute inset-y-0 right-0 flex w-[min(22rem,90vw)] flex-col bg-white shadow-2xl",
+            "transition-transform duration-300 ease-out",
+            open ? "translate-x-0" : "translate-x-full",
+          )}
+          {...(open ? {} : { inert: true })}
+        >
         <div className="flex h-20 shrink-0 items-center justify-between border-b border-steel-200 px-5">
           <Logo size={40} markOnly />
           <button
@@ -253,15 +277,16 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
           </div>
         </nav>
 
-        {/* Sticky actions, kept clear of the iOS home indicator. */}
-        <div className="shrink-0 space-y-2 border-t border-steel-200 bg-steel-50 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button href="/contact#enquiry" block size="lg" onClick={close}>
-            Request a Quote
-          </Button>
-          <Button href={generalWhatsAppHref} variant="whatsapp" block size="lg">
-            <MessageCircle className="size-4.5" aria-hidden="true" />
-            WhatsApp Us
-          </Button>
+          {/* Sticky actions, kept clear of the iOS home indicator. */}
+          <div className="shrink-0 space-y-2 border-t border-steel-200 bg-steel-50 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <Button href="/contact#enquiry" block size="lg" onClick={close}>
+              Request a Quote
+            </Button>
+            <Button href={generalWhatsAppHref} variant="whatsapp" block size="lg">
+              <MessageCircle className="size-4.5" aria-hidden="true" />
+              WhatsApp Us
+            </Button>
+          </div>
         </div>
       </div>
     </>

@@ -19,8 +19,9 @@ export function ProductCategoryGrid({
   withHeading = true,
   detailed = false,
 }: ProductCategoryGridProps) {
+  // Two per row on phones: eight full-width cards buried the rest of the page.
   const grid = (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
       {productCatalogue.map((product, index) => (
         <Reveal
           as="li"

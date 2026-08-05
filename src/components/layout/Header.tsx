@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/layout/Logo";
 import { DesktopNav } from "@/components/layout/DesktopNav";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { MobileNavStrip } from "@/components/layout/MobileNavStrip";
 import { contact } from "@/config/site";
 import { mailtoHref, telHref } from "@/lib/contact-links";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,14 @@ export function Header() {
 
             <DesktopNav key={pathname} pathname={pathname} compact={scrolled} />
 
-            <div className="flex shrink-0 items-center gap-2">
+            {/*
+              `relative z-10` keeps this group — and the menu button inside it —
+              unambiguously above its neighbours in the stacking order, so no
+              sibling can ever intercept a tap meant for the menu. Defensive: no
+              such interception was ever measured, but the menu button is the one
+              control that must not fail.
+            */}
+            <div className="relative z-10 flex shrink-0 items-center gap-2">
               {/*
                 Wrapped in a plain div rather than putting `hidden lg:inline-flex`
                 on the Button itself. Button's base classes include `inline-flex`,
@@ -112,6 +120,12 @@ export function Header() {
           </div>
         </Container>
       </div>
+
+      {/*
+        Plain-link navigation for phones, so reaching a page never depends on the
+        hamburger's JavaScript state. See MobileNavStrip for the full reasoning.
+      */}
+      <MobileNavStrip pathname={pathname} />
     </header>
   );
 }
