@@ -84,9 +84,20 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
         aria-expanded={open}
         aria-controls="mobile-menu-panel"
         aria-label="Open navigation menu"
-        className="inline-flex size-11 items-center justify-center rounded-md border border-steel-300 text-navy-900 transition-colors hover:bg-steel-50 lg:hidden"
+        /*
+         * 48px target, and `-mr-1` pulls it slightly further from the screen
+         * edge. On Android with gesture navigation the outer ~20px of the screen
+         * belongs to the system back gesture, and a button sitting inside that
+         * band can have its taps swallowed before the page ever sees them — the
+         * most likely reason this button felt dead on a real device while
+         * registering fine in emulation.
+         *
+         * `touch-action: manipulation` also removes the double-tap-to-zoom delay,
+         * so the first tap acts immediately.
+         */
+        className="-mr-1 inline-flex size-12 touch-manipulation items-center justify-center rounded-md border border-steel-300 text-navy-900 transition-colors hover:bg-steel-50 active:bg-steel-100 lg:hidden"
       >
-        <Menu className="size-5.5" aria-hidden="true" />
+        <Menu className="size-6" aria-hidden="true" />
       </button>
 
       {/* Scrim */}

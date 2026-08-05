@@ -85,8 +85,6 @@
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    /* Guards against any single wide child forcing a horizontal scrollbar. */
-    overflow-x: clip;
   }
 
   h1,
@@ -123,6 +121,17 @@
   /* Tabular figures keep specification tables aligned. */
   table {
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Removes the ~300ms double-tap-to-zoom wait on touch devices, so the first
+   * tap on a link or button registers straight away.
+   */
+  a,
+  button,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 

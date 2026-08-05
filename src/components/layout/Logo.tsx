@@ -5,7 +5,7 @@ import { company, site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  /** Rendered pixel height of the mark. */
+  /** Rendered pixel height of the badge. */
   size?: number;
   /** `light` inverts the wordmark colours for dark backgrounds. */
   tone?: "dark" | "light";
@@ -14,17 +14,22 @@ interface LogoProps {
   /** Wrap in a link to the homepage. */
   href?: string;
   className?: string;
-  /** Hide the wordmark and show the badge only (used in the compact header). */
+  /** Badge only, no typeset name — used inside the mobile menu header. */
   markOnly?: boolean;
 }
 
 /**
- * The company logo lock-up: the circular badge from the brochure plus a
+ * The company logo lock-up: the circular badge from the brochure plus the
  * typeset company name and descriptor.
  *
- * The supplied logo already contains the words "YOJIT ENTERPRISES", so the
- * typeset text beside it is hidden from assistive technology to avoid the name
- * being announced twice — the accessible name comes from the image alt text.
+ * The company NAME is shown at every width, including the smallest phones — the
+ * badge alone is not identifiable, and a visitor landing on a phone should be
+ * able to read who they are dealing with. Only the longer "Dairy & Agro
+ * Consultant" descriptor waits until there is room for it at `sm`.
+ *
+ * The supplied badge artwork already contains the words "YOJIT ENTERPRISES", so
+ * the typeset text is hidden from assistive technology to avoid the name being
+ * announced twice — the accessible name comes from the image alt text.
  */
 export function Logo({
   size = 48,
@@ -35,7 +40,7 @@ export function Logo({
   markOnly = false,
 }: LogoProps) {
   const content = (
-    <span className={cn("inline-flex items-center gap-3", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-2.5 sm:gap-3", className)}>
       <Image
         src={site.logo}
         alt={`${company.name} — ${company.descriptor}`}
@@ -48,20 +53,19 @@ export function Logo({
       />
 
       {markOnly ? null : (
-        <span aria-hidden="true" className="hidden min-w-0 flex-col leading-none sm:flex">
+        <span aria-hidden="true" className="flex min-w-0 flex-col leading-none">
           <span
             className={cn(
-              "font-heading text-[1.05rem] font-extrabold tracking-tight whitespace-nowrap",
+              "font-heading text-[0.8rem] font-extrabold tracking-tight whitespace-nowrap sm:text-[1.05rem]",
               tone === "light" ? "text-white" : "text-navy-900",
             )}
           >
             YOJIT ENTERPRISES
           </span>
-          {/* 12px floor: small enough to stay subordinate to the wordmark,
-              large enough to read without zooming. */}
+          {/* Descriptor appears once there is horizontal room for it. */}
           <span
             className={cn(
-              "mt-1 text-[0.75rem] font-semibold tracking-[0.11em] whitespace-nowrap uppercase",
+              "mt-1 hidden text-[0.75rem] font-semibold tracking-[0.11em] whitespace-nowrap uppercase sm:block",
               tone === "light" ? "text-accent-400" : "text-accent-600",
             )}
           >
@@ -75,7 +79,7 @@ export function Logo({
   if (!href) return content;
 
   return (
-    <Link href={href} className="inline-flex shrink-0 items-center rounded-sm">
+    <Link href={href} className="inline-flex min-w-0 shrink items-center rounded-sm">
       <span className="sr-only">{company.name} — home</span>
       {content}
     </Link>

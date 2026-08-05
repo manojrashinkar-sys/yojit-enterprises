@@ -53,6 +53,22 @@ export type ButtonProps = ButtonAsLink | ButtonAsButton;
  * Renders an `<a>` (via next/link) when `href` is present, otherwise a
  * `<button>`. Outbound links get `rel="noopener noreferrer"`; `tel:`,
  * `mailto:` and `wa.me` links skip the client router.
+ *
+ * ⚠️  DO NOT pass display utilities (`hidden`, `block`, `flex`, …) via
+ * `className`. The `base` classes above already set `inline-flex`, and Tailwind
+ * emits `.inline-flex` AFTER `.hidden` in the generated stylesheet — both are
+ * plain utilities with equal specificity, so source order decides and `hidden`
+ * silently loses. `className="hidden lg:inline-flex"` therefore renders a
+ * VISIBLE button on mobile.
+ *
+ * That is not hypothetical: it shipped, and put a "Request a Quote" button in
+ * the mobile header that crowded the company name out of the navbar.
+ *
+ * To show or hide a Button responsively, wrap it instead:
+ *
+ *     <div className="hidden lg:block">
+ *       <Button href="…">Request a Quote</Button>
+ *     </div>
  */
 export function Button(props: ButtonProps) {
   const {
