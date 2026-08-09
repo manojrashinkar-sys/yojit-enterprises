@@ -37,7 +37,7 @@ export const metadata = pageMetadata({
   // deliberately left out of the title itself.
   title: "About Us — Dairy Equipment Manufacturer, Nashik",
   description:
-    "Yojit Enterprises is a dairy-equipment manufacturing and engineering company in Nashik, operating a 35,000 sq. ft. facility and delivering plant design, manufacturing, installation, commissioning and after-sales support.",
+    "Yojit Enterprises is a dairy-equipment manufacturing and engineering company in Nashik, operating an 8,000 sq. ft. facility and delivering plant design, manufacturing, installation, commissioning and after-sales support.",
   path: "/about",
   keywords: [
     "about Yojit Enterprises",
@@ -160,7 +160,7 @@ export default function AboutPage() {
               id="facility-heading"
               eyebrow="Manufacturing"
               title="Fabrication, Assembly and Testing In-House"
-              description="Skids, tanks, silos and pipe spools are fabricated and assembled at the company's own 35,000 sq. ft. facility, which keeps quality control and project scheduling under the company's direct management."
+              description="Skids, tanks, silos and pipe spools are fabricated and assembled at the company's own 8,000 sq. ft. facility, which keeps quality control and project scheduling under the company's direct management."
             />
           </Reveal>
 

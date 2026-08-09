@@ -422,7 +422,7 @@ the visual.
 
 | Needed | Currently used | Priority |
 |---|---|---|
-| Factory exterior / 35,000 sq. ft. facility | *(no image — About page uses a pipe-spool photo)* | High |
+| Factory exterior / 8,000 sq. ft. facility | *(no image — About page uses a pipe-spool photo)* | High |
 | Milk chiller, homogeniser, cream separator | Pasteurisation plant photo | Medium |
 | Ice cream plant equipment | *(text only)* | Medium |
 | Butter & cheese packaging machines | Generic packaging machine photo | Medium |

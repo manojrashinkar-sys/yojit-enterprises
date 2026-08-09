@@ -16,6 +16,13 @@
  * Brochure-supported figures only. `value` is rendered as static text — the
  * numbers are not animated, because a manufacturing capability is a fact, not
  * an effect.
+ *
+ * ⚠️  ONE DELIBERATE DEPARTURE FROM THE BROCHURE: the facility size is stated
+ * here as 8,000 sq. ft. The brochure prints 35,000 sq. ft. The smaller figure
+ * was supplied directly by the client as the correction, and a client's
+ * correction outranks the printed brochure. It is used consistently across the
+ * homepage counters, the "why choose us" list and the About page — if it is
+ * revised again, grep for "8,000" to catch every occurrence.
  * =========================================================================== */
 export interface Capability {
   value: string;
@@ -27,7 +34,7 @@ export interface Capability {
 
 export const capabilities: Capability[] = [
   {
-    value: "35,000",
+    value: "8,000",
     unit: "sq. ft.",
     label: "Manufacturing facility",
     description: "Advanced fabrication and assembly facility.",
@@ -78,7 +85,7 @@ export interface Differentiator {
 
 export const differentiators: Differentiator[] = [
   {
-    title: "35,000 sq. ft. manufacturing facility",
+    title: "8,000 sq. ft. manufacturing facility",
     description:
       "An advanced fabrication and assembly facility that keeps design, manufacturing and testing under one roof.",
     icon: "factory",
@@ -288,7 +295,7 @@ export const aboutSections = [
     heading: "Manufacturing strengths",
     icon: "factory" as const,
     body: [
-      "Manufacturing is carried out at a 35,000 sq. ft. facility with advanced machinery, supported by skilled engineers and experienced fabricators. Fabrication, assembly and testing take place in-house, which keeps quality control and project scheduling under the company's own management.",
+      "Manufacturing is carried out at an 8,000 sq. ft. facility with advanced machinery, supported by skilled engineers and experienced fabricators. Fabrication, assembly and testing take place in-house, which keeps quality control and project scheduling under the company's own management.",
       "Construction is in high-grade SS304 / SS316 across tanks, silos, skids, pipelines and fittings, with pipe sizes from 1\" to 6\" OD and a 180–240 grit internal polish on hygienic lines.",
     ],
   },

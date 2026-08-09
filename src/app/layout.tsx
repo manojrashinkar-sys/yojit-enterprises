@@ -92,11 +92,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
 
         {/*
-          Bottom padding reserves room for the sticky mobile action bar so it
-          never overlaps the end of the page. Removed from lg upwards, where the
-          bar is hidden.
+          Room for the sticky mobile action bar is reserved at the FOOT of the
+          footer, not here — the footer comes after <main>, so padding on <main>
+          protected nothing at the bottom of the page and left a white gap
+          between the last section and the footer. See Footer.tsx.
         */}
-        <main id="main" className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <main id="main" className="flex-1">
           {children}
         </main>
 

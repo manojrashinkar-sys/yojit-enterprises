@@ -205,7 +205,14 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-navy-800 py-7">
+        {/*
+          The sticky mobile action bar is `position: fixed` and sat on top of the
+          last ~60px of this footer, clipping the copyright line. Reserving that
+          height here — rather than on <main> — keeps the navy background running
+          all the way down behind the bar while lifting the text clear of it.
+          `env(safe-area-inset-bottom)` covers the iOS home indicator too.
+        */}
+        <div className="border-t border-navy-800 pt-7 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-7">
           <p className="text-xs leading-relaxed text-steel-500">{footerDisclaimer}</p>
           <div className="mt-4 flex flex-col gap-2 text-xs text-steel-500 sm:flex-row sm:items-center sm:justify-between">
             <p>
