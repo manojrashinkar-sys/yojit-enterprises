@@ -5,6 +5,7 @@ import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/layout/Logo";
+import { DeveloperCredit } from "@/components/layout/DeveloperCredit";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -14,7 +15,6 @@ import {
 import {
   company,
   contact,
-  developerCredit,
   featureFlags,
   footerCompanyLinks,
   footerDisclaimer,
@@ -226,17 +226,7 @@ export function Footer() {
             </p>
           </div>
 
-          <p className="mt-6 border-t border-navy-800 pt-5 text-center text-sm font-semibold text-steel-500">
-            {developerCredit.prefix}{" "}
-            <a
-              href={developerCredit.href}
-              target="_blank"
-              rel="noopener"
-              className="text-steel-200 underline decoration-white/35 underline-offset-4 transition-colors hover:text-accent-400 hover:decoration-accent-400"
-            >
-              {developerCredit.label}
-            </a>
-          </p>
+          <DeveloperCredit />
         </div>
       </Container>
     </footer>

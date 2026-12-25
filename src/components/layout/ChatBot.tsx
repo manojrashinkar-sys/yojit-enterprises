@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import Link from "next/link";
 import { ArrowLeft, MessageSquareText, SendHorizontal, X } from "lucide-react";
 
-import { company, contact, withBasePath } from "@/config/site";
+import { company, contact, developerCredit, withBasePath } from "@/config/site";
 import { telHref, mailtoHref, whatsappHref } from "@/lib/contact-links";
 import { cn } from "@/lib/utils";
 
@@ -106,7 +106,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: "turnkey",
-    keys: ["turnkey", "complete plant", "full plant", "new plant", "setup", "set up", "start a dairy", "project", "layout", "consult"],
+    keys: ["turnkey", "complete plant", "full plant", "new plant", "new dairy", "setup", "set up", "start a dairy", "project", "layout", "consult"],
     chip: "🏗 Turnkey plant",
     text: "🏗 We set up complete turnkey dairy plants — from layout and equipment to installation, commissioning and trial runs. Share your capacity and location to get started.",
     actions: [{ kind: "link", label: "Our projects →", href: "/projects" }, wa("I am planning a turnkey dairy plant. Capacity:\nLocation:")],
@@ -150,6 +150,21 @@ const TOPICS: Topic[] = [
     actions: [{ kind: "card", label: "Make a card →" }],
   },
   {
+    id: "developer",
+    keys: [
+      "developer", "website developed", "site developed", "developed this", "developed by",
+      "designer", "designed this", "designed by", "who designed", "who made", "who built", "who created",
+      "made this website", "made this site", "built this website", "created this website",
+      "web design", "website design", "site design", "web services", "manoj", "rashinkar",
+      "website like this", "need a website", "make a website", "make my website", "website for my",
+      "वेबसाइट कोणी", "बनवली", "डेव्हलपर",
+    ],
+    text: `💻 This website was designed & developed by Web Services by Manoj Rashinkar Venture: fast, mobile-friendly business websites, complete with chat assistants like me and branded greeting-card tools.\n\nWant a website like this for your business?`,
+    actions: [
+      { kind: "external", label: "Visit Web Services by Manoj Rashinkar Venture →", href: developerCredit.href },
+    ],
+  },
+  {
     id: "hi",
     keys: ["hello", "hi", "hey", "namaste", "namaskar", "नमस्कार", "good morning", "good evening"],
     text: "Hello 👋 How can we help? Pick a topic below or type your question.",
@@ -166,7 +181,7 @@ const GREETING = `Hello 👋 Welcome to ${company.name}.\nAsk about our dairy eq
 
 /** Score = total length of matched keywords, so specific phrases win. */
 function findTopic(text: string): Topic | null {
-  const q = ` ${text.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}\s-]/gu, " ")} `;
+  const q = ` ${text.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ")} `;
   let best: Topic | null = null;
   let score = 0;
   for (const t of TOPICS) {

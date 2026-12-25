@@ -67,9 +67,18 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, close]);
 
-  /* Move focus into the panel when it opens. */
+  /*
+   * Move focus into the panel when it opens.
+   *
+   * `preventScroll` is essential. A plain focus() scrolls the focused element
+   * into view, and at this moment the panel is still parked off-screen at
+   * translate-x-full. The browser therefore scrolled the clipping container
+   * sideways in the middle of the slide-in, and the panel visibly jittered as
+   * the scroll and the transition fought. (The container also uses
+   * `overflow: clip`, which cannot be scrolled programmatically at all.)
+   */
   useEffect(() => {
-    if (open) panelRef.current?.focus();
+    if (open) panelRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   const isActive = (href: string) =>
@@ -120,7 +129,7 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
       */}
       <div
         className={cn(
-          "fixed inset-0 z-50 overflow-hidden lg:hidden",
+          "fixed inset-0 z-50 overflow-hidden supports-[overflow:clip]:overflow-clip lg:hidden",
           open ? "" : "pointer-events-none",
         )}
       >
@@ -144,7 +153,7 @@ export function MobileMenu({ pathname }: MobileMenuProps) {
           tabIndex={-1}
           className={cn(
             "absolute inset-y-0 right-0 flex w-[min(22rem,90vw)] flex-col bg-white shadow-2xl",
-            "transition-transform duration-300 ease-out",
+            "transition-transform duration-300 ease-out will-change-transform backface-hidden",
             open ? "translate-x-0" : "translate-x-full",
           )}
           {...(open ? {} : { inert: true })}
