@@ -239,7 +239,7 @@ export const socialLinks = {
  *   NEXT_PUBLIC_BASE_PATH=/yojit-enterprises
  *
  * Phase 2 — moved to its own domain (delete BASE_PATH or set it empty):
- *   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.com
+ *   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.co.in
  *   NEXT_PUBLIC_BASE_PATH=
  * =========================================================================== */
 
@@ -252,7 +252,7 @@ export const basePath = (() => {
 
 /** Scheme + host only, with no path and no trailing slash. */
 export const siteOrigin = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.yojitenterprises.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.yojitenterprises.co.in"
 ).replace(/\/+$/, "");
 
 /**
@@ -329,6 +329,13 @@ export const footerCompanyLinks = [
   { label: "Contact", href: "/contact" },
   { label: "Request a Quote", href: "/contact#enquiry" },
 ] as const;
+
+/** Developer credit line at the very bottom of the footer. */
+export const developerCredit = {
+  prefix: "Designed & developed by:",
+  label: "Web Services by Manoj Rashinkar Venture",
+  href: "https://webservices.manojrashinkar.com/",
+} as const;
 
 /** Legal/content disclaimer shown in the footer. */
 export const footerDisclaimer =

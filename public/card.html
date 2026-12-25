@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed")</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a Greeting Card | Yojit Enterprises</title>
+<meta name="description" content="Choose a photo and make a free greeting card from Yojit Enterprises — birthday, anniversary, Diwali and more. Your photo never leaves your device.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#012245">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Mukta:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#012245; --navy-2:#013871; --ink:#01152b; --line:#1d4a78; --field:#0a2d55;
+          --gold:#f2c230; --cyan:#38c6e4; --text:#e1e6ec; --muted:#a3aebd; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { font-family: Inter, Mukta, system-ui, sans-serif; background: var(--ink); color: var(--text); }
+  a { color: var(--cyan); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px;
+         padding: 12px 18px; background: var(--navy); border-bottom: 1px solid var(--line); }
+  .top a.home { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none;
+                font-family: Manrope, sans-serif; font-weight:800; font-size:1.05rem; }
+  .top a.home img { width:40px; height:40px; }
+  .top a.back { font-weight:600; font-size:.92rem; text-decoration:none; }
+  main { max-width: 1040px; margin: 0 auto; padding: 22px 16px 48px;
+         display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
+  h1 { font-family: Manrope, sans-serif; font-size: clamp(1.5rem, 4vw, 2.1rem); line-height:1.15; margin: 0 0 6px; color:#fff; }
+  .lead { margin: 0 0 6px; color: var(--muted); }
+  .privacy { font-size:.9rem; color:#8fe0b0; margin: 0 0 18px; }
+  .stage { position: sticky; top: 16px; }
+  canvas { width: 100%; height: auto; max-height: 78vh; object-fit: contain; display:block;
+           border-radius: 14px; background: transparent; touch-action: none; cursor: grab;
+           box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .hint { font-size:.85rem; color:#7c8899; text-align:center; margin: 8px 0 0; }
+  .field { margin-bottom: 10px; }
+  .field > span { display:block; font-weight:700; margin-bottom:4px; color:#fff; font-size:.92rem; }
+  input[type=text] { width:100%; padding: 8px 12px; border-radius: 10px; border:1px solid var(--line);
+         background: var(--field); color:#fff; font: inherit; font-size: 16px; }
+  input[type=range] { width:100%; accent-color: var(--gold); }
+  .upload { display:block; text-align:center; padding: 11px; border: 2px dashed var(--gold); border-radius: 14px;
+            font-weight:700; color: var(--gold); cursor:pointer; background: rgba(242,194,48,.06); }
+  .upload input { display:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button { padding: 4px 11px; border-radius: 999px; border:1px solid var(--line); background: var(--field);
+                  color: var(--text); font: inherit; font-size:.88rem; line-height:1.5; cursor:pointer; }
+  .chips button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight:700; }
+  .pair { display: flex; gap: 14px; align-items: flex-start; }
+  .pair > .field:first-child { flex: 1 1 auto; min-width: 0; }
+  .pair > .field:last-child { flex: none; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top: 8px; }
+  .btn { flex: 1 1 140px; padding: 13px 16px; border-radius: 999px; border: 0; font: inherit; font-weight:700;
+         cursor:pointer; text-align:center; }
+  .btn.gold { background: var(--gold); color: var(--ink); }
+  .btn.green { background: #128C4A; color: #fff; }
+  .btn.ghost { background: transparent; color: var(--text); border:1px solid var(--line); }
+  .btn[disabled] { opacity:.45; cursor:not-allowed; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: minmax(0,1fr); }
+    .stage { position: static; }
+    canvas { max-height: 70vh; }
+  }
+  /* Embedded in the chatbot (?embed=1): compact, single column, no header. */
+  .embed .top, .embed h1, .embed .lead, .embed .hint { display: none; }
+  .embed main { grid-template-columns: minmax(0,1fr); padding: 12px 12px 24px; gap: 14px; }
+  .embed .stage { position: static; }
+  .embed canvas { max-height: 46vh; }
+  .embed .privacy { margin-bottom: 10px; font-size: .82rem; }
+  .embed .field { margin-bottom: 8px; }
+  .embed .field > span { font-size: .85rem; margin-bottom: 3px; }
+  .embed .chips button { padding: 3px 9px; font-size: .82rem; }
+  .embed .upload { padding: 9px; }
+  .embed .btn { padding: 10px 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="./"><img src="images/logo/yojit-enterprises-logo-sm.webp" alt="" width="40" height="40">Yojit Enterprises</a>
+  <a class="back" href="./">← Back to website</a>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="c" width="1080" height="1920" aria-label="Greeting card preview"></canvas>
+    <p class="hint" id="hint">Drag the photo to reposition it</p>
+  </div>
+
+  <div>
+    <h1>Make a greeting card</h1>
+    <p class="lead">Choose a photo, add a name, then download the card or share it on WhatsApp.</p>
+    <p class="privacy">🔒 Your photo never leaves this device. Nothing is uploaded.</p>
+
+    <div class="field">
+      <label class="upload">📷 Choose photo<input type="file" id="file" accept="image/*"></label>
+    </div>
+    <div class="pair">
+      <div class="field">
+        <span>Occasion</span>
+        <div class="chips" id="occasion"></div>
+      </div>
+      <div class="field">
+        <span>Language</span>
+        <div class="chips" id="lang"></div>
+      </div>
+    </div>
+    <div class="field">
+      <span>Design</span>
+      <div class="chips" id="designs"></div>
+    </div>
+    <label class="field" style="display:block">
+      <span>Name</span>
+      <input type="text" id="name" maxlength="22" placeholder="e.g. Rahul">
+    </label>
+    <label class="field" style="display:block">
+      <span>Zoom</span>
+      <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+    </label>
+    <div class="actions">
+      <button class="btn gold" id="dl" disabled>⬇ Download</button>
+      <button class="btn green" id="share" disabled>Share on WhatsApp</button>
+      <button class="btn ghost" id="reset">Reset crop</button>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+// QR: the qrcode package has no browser bundle, so load jsDelivr's ESM
+// build and expose it where card-kit/qr.js looks. If it fails, the card
+// simply draws without a QR.
+try {
+  const m = await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')
+  globalThis.QRCode = m.default ?? m
+} catch {}
+
+const { DESIGNS, renderCard, decodeImageFile, downloadCard, cardFileName, canShareFiles, shareCard } =
+  await import('./card-kit/card.js')
+const { yojit: brand } = await import('./card-kit/presets.js')
+
+const OCCASION_LABEL = { birthday: 'Birthday', anniversary: 'Anniversary', diwali: 'Diwali',
+                         newyear: 'New Year', festival: 'Festival' }
+const LANG_LABEL = { en: 'English', mr: 'मराठी' }
+
+const q = new URLSearchParams(location.search)
+const canvas = document.getElementById('c')
+const DESIGN_IDS = DESIGNS.map((d) => d.id)
+const state = {
+  photo: null, sample: true,
+  design: DESIGN_IDS.includes(q.get('design')) ? q.get('design') : 'foil',
+  occasion: OCCASION_LABEL[q.get('occasion')] ? q.get('occasion') : 'birthday',
+  lang: q.get('lang') === 'mr' ? 'mr' : 'en',
+  name: q.get('name') ?? '', crop: { zoom: 1, x: 0, y: 0 },
+}
+document.getElementById('name').value = state.name
+
+function chips(id, entries, key) {
+  const box = document.getElementById(id)
+  box.innerHTML = entries.map(([v, label]) =>
+    `<button type="button" data-v="${v}" aria-pressed="${v === state[key]}">${label}</button>`).join('')
+  box.onclick = (e) => {
+    const v = e.target.closest('button')?.dataset.v
+    if (!v) return
+    state[key] = v
+    box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+    draw()
+  }
+}
+chips('occasion', Object.keys(brand.occasions).map((k) => [k, OCCASION_LABEL[k] ?? k]), 'occasion')
+chips('lang', [['en', LANG_LABEL.en], ['mr', LANG_LABEL.mr]], 'lang')
+chips('designs', DESIGNS.map((d) => [d.id, d.label]), 'design')
+
+document.getElementById('name').oninput = (e) => { state.name = e.target.value; draw() }
+document.getElementById('zoom').oninput = (e) => { state.crop.zoom = +e.target.value; draw() }
+document.getElementById('reset').onclick = () => {
+  state.crop = { zoom: 1, x: 0, y: 0 }; document.getElementById('zoom').value = 1; draw()
+}
+document.getElementById('file').onchange = async (e) => {
+  const f = e.target.files[0]
+  if (!f) return
+  state.photo = await decodeImageFile(f)
+  state.sample = false
+  state.crop = { zoom: 1, x: 0, y: 0 }
+  document.getElementById('zoom').value = 1
+  document.getElementById('dl').disabled = false
+  document.getElementById('share').disabled = false
+  draw()
+}
+
+const fileName = () => cardFileName(brand.id, state.name || 'card')
+document.getElementById('dl').onclick = () => downloadCard(canvas, fileName())
+document.getElementById('share').onclick = async () => {
+  const text = `Warm wishes from Yojit Enterprises! ${brand.url}`
+  if (canShareFiles()) {
+    try { await shareCard(canvas, fileName(), text); return } catch {}
+  }
+  // Desktop / no file-share: download the card, then open WhatsApp.
+  await downloadCard(canvas, fileName())
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+}
+
+let drag = null
+canvas.onpointerdown = (e) => { if (state.photo) { canvas.setPointerCapture(e.pointerId); drag = e } }
+canvas.onpointerup = canvas.onpointercancel = () => { drag = null }
+canvas.onpointermove = (e) => {
+  if (!drag) return
+  const k = canvas.width / canvas.getBoundingClientRect().width
+  state.crop.x += (e.clientX - drag.clientX) * k
+  state.crop.y += (e.clientY - drag.clientY) * k
+  drag = e
+  draw()
+}
+
+let pending = 0
+async function draw() {
+  if (!state.photo) return
+  const job = ++pending
+  try {
+    await renderCard({ photo: state.photo, canvas, brand, design: state.design, occasion: state.occasion,
+                       lang: state.lang, name: state.sample && !state.name ? 'RAHUL' : state.name,
+                       transform: state.crop })
+  } catch (err) { console.error(err) }
+  if (job === pending) document.body.dataset.rendered = state.design
+}
+
+// No default photo: show an empty "choose a photo" panel until one is picked.
+function placeholder() {
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height
+  const g = ctx.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#013871'); g.addColorStop(1, '#01152b')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
+  ctx.setLineDash([22, 16]); ctx.lineWidth = 6; ctx.strokeStyle = '#f2c230'
+  ctx.beginPath(); ctx.roundRect(90, 300, w - 180, h - 600, 40); ctx.stroke(); ctx.setLineDash([])
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f2c230'
+  ctx.font = '700 150px Inter, sans-serif'; ctx.fillText('📷', w / 2, h / 2 - 90)
+  ctx.font = '800 76px Manrope, sans-serif'; ctx.fillText('Choose a photo', w / 2, h / 2 + 60)
+  ctx.fillStyle = '#a3aebd'; ctx.font = '500 48px Inter, sans-serif'
+  ctx.fillText('to make your greeting card', w / 2, h / 2 + 150)
+}
+document.fonts.ready.then(() => { if (!state.photo) placeholder() })
+placeholder()
+canvas.addEventListener('click', () => { if (!state.photo) document.getElementById('file').click() })
+
+// Testing only: ?sample=<image url> previews with that image.
+if (q.get('sample')) {
+  const img = new Image()
+  img.onload = () => { state.photo = img; draw() }
+  img.src = q.get('sample')
+}
+</script>
+</body>
+</html>

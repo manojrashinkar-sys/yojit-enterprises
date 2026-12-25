@@ -211,14 +211,39 @@ or tracking script anywhere in the project.
 
 ---
 
+## Chat assistant and greeting-card maker
+
+Both run entirely in the browser: no AI, no backend, no API key.
+
+* **Chat** — [`src/components/layout/ChatBot.tsx`](src/components/layout/ChatBot.tsx).
+  Keyword-matched answers; edit the `TOPICS` array to change wording or add
+  topics. Anything it can't answer becomes a prefilled WhatsApp message to
+  the proprietor. Launcher is bottom-left (the WhatsApp button owns the
+  right). `/#chat` opens it on load, `/#card` opens the card maker.
+* **Greeting cards** — [`public/card.html`](public/card.html), also embedded
+  in the chat panel (`?embed=1`). The engine in `public/card-kit/card.js` and
+  `qr.js` is copied from the shared photo-card-kit (Dhanwantari version);
+  Yojit's colours, logo, fonts and wording are in
+  [`public/card-kit/presets.js`](public/card-kit/presets.js). The uploaded
+  photo never leaves the device.
+
+---
+
 ## Deploying
+
+> **Live (Phase 2) since 25 Dec 2026:** <https://www.yojitenterprises.co.in>.
+> Domain registered at Hostinger; DNS there points `A @ → 216.198.79.1` and
+> `CNAME www → <project>.vercel-dns-017.com`. The bare domain 308-redirects to
+> `www`. Vercel env: `NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.co.in`,
+> `NEXT_PUBLIC_BASE_PATH` deleted. Still to do: step 5 below (redirect the old
+> portfolio sub-path) and step 6 (Search Console).
 
 Two variables decide where the site lives, so the same codebase serves a
 sub-path of an existing domain now and its own root domain later.
 
 | Variable | Phase 1 (sub-path) | Phase 2 (own domain) |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` | `https://www.yojitenterprises.com` |
+| `NEXT_PUBLIC_SITE_URL` | `https://manojrashinkar.com` | `https://www.yojitenterprises.co.in` |
 | `NEXT_PUBLIC_BASE_PATH` | `/yojit-enterprises` | *(empty / deleted)* |
 
 `NEXT_PUBLIC_BASE_PATH` feeds Next.js's `basePath`, which prefixes every route,
@@ -335,7 +360,7 @@ instead. Then submit the same URL in Google Search Console.
 4. Update the environment variables and **redeploy**:
 
    ```
-   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.com
+   NEXT_PUBLIC_SITE_URL=https://www.yojitenterprises.co.in
    NEXT_PUBLIC_BASE_PATH=          ← empty, or delete the variable
    ```
 
@@ -349,7 +374,7 @@ instead. Then submit the same URL in Google Search Console.
      return [
        {
          source: "/yojit-enterprises/:path*",
-         destination: "https://www.yojitenterprises.com/:path*",
+         destination: "https://www.yojitenterprises.co.in/:path*",
          permanent: true,
        },
      ];

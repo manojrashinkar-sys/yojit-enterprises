@@ -14,6 +14,7 @@ import {
 import {
   company,
   contact,
+  developerCredit,
   featureFlags,
   footerCompanyLinks,
   footerDisclaimer,
@@ -211,8 +212,10 @@ export function Footer() {
           height here — rather than on <main> — keeps the navy background running
           all the way down behind the bar while lifting the text clear of it.
           `env(safe-area-inset-bottom)` covers the iOS home indicator too.
+          The extra height (9rem mobile, 6rem desktop) also clears the floating
+          chat launcher at the bottom-left, so it never sits on the credit line.
         */}
-        <div className="border-t border-navy-800 pt-7 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-7">
+        <div className="border-t border-navy-800 pt-7 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-24">
           <p className="text-xs leading-relaxed text-steel-500">{footerDisclaimer}</p>
           <div className="mt-4 flex flex-col gap-2 text-xs text-steel-500 sm:flex-row sm:items-center sm:justify-between">
             <p>
@@ -222,6 +225,18 @@ export function Footer() {
               {company.descriptor} · {contact.address.city}, {contact.address.state}
             </p>
           </div>
+
+          <p className="mt-6 border-t border-navy-800 pt-5 text-center text-sm font-semibold text-steel-500">
+            {developerCredit.prefix}{" "}
+            <a
+              href={developerCredit.href}
+              target="_blank"
+              rel="noopener"
+              className="text-steel-200 underline decoration-white/35 underline-offset-4 transition-colors hover:text-accent-400 hover:decoration-accent-400"
+            >
+              {developerCredit.label}
+            </a>
+          </p>
         </div>
       </Container>
     </footer>

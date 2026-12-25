@@ -239,6 +239,34 @@
   animation: yj-pulse-once 2s ease-out 3;
 }
 
+/* Chat assistant (src/components/layout/ChatBot.tsx). The launcher and tip
+   start visible; motion is transform-only, so nothing can stay hidden. */
+@keyframes yj-chat-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  20% { transform: translateY(-12px); }
+  40% { transform: translateY(-4px); }
+}
+@keyframes yj-chat-in {
+  from { transform: translateY(8px); }
+  to { transform: none; }
+}
+@keyframes yj-chat-blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.chat-bounce { animation: yj-chat-bounce 2.4s ease-in-out 1.5s 4; }
+.chat-tip { animation: yj-chat-in 0.5s ease-out 1.2s both; }
+.chat-msg { animation: yj-chat-in 0.25s ease-out; }
+.chat-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-steel-400);
+  animation: yj-chat-blink 1s infinite;
+}
+.chat-typing i:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing i:nth-child(3) { animation-delay: 0.3s; }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

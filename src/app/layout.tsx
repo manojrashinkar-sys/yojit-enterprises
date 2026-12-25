@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileContactBar } from "@/components/layout/MobileContactBar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { ChatBot } from "@/components/layout/ChatBot";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { company, site, siteUrl, withBasePath } from "@/config/site";
 import { localBusinessSchema, organizationSchema } from "@/lib/seo";
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <WhatsAppButton />
         <MobileContactBar />
+        <ChatBot />
 
         {/* Site-wide structured data. No Review or Rating schema is emitted. */}
         <StructuredData schema={[organizationSchema(), localBusinessSchema()]} />
